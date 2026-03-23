@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070b12;
+    --surface: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+    --text: #e8e6f0;
+    --muted: rgba(232,230,240,0.45);
+    --accent: #a78bfa;
+    --accent2: #67e8f9;
+    --accent3: #f0abfc;
+    --glow: rgba(167,139,250,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* ── Aurora background ── */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .aurora::before, .aurora::after, .aurora span {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.18;
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  .aurora::before {
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, #7c3aed, transparent 70%);
+    top: -20%; left: -10%;
+    animation-duration: 22s;
+  }
+  .aurora::after {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, #0e7490, transparent 70%);
+    bottom: -15%; right: -10%;
+    animation-duration: 19s;
+    animation-delay: -8s;
+  }
+  .aurora span {
+    display: block;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, #be185d, transparent 70%);
+    top: 40%; left: 50%; transform: translate(-50%, -50%);
+    animation-duration: 26s;
+    animation-delay: -4s;
+  }
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(60px, 40px) scale(1.15); }
+  }
+
+  /* ── Noise grain overlay ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ── Layout ── */
+  .container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 720px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3rem;
+    animation: fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Clock & Date ── */
+  .clock-wrap {
+    text-align: center;
+  }
+  .clock {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(5rem, 14vw, 9rem);
+    font-weight: 300;
+    letter-spacing: -2px;
+    line-height: 1;
+    background: linear-gradient(135deg, #e8e6f0 0%, var(--accent) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 40px rgba(167,139,250,0.25));
+  }
+  .date {
+    font-size: 0.85rem;
+    font-weight: 300;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+
+  /* ── Search ── */
+  .search-wrap {
+    width: 100%;
+    position: relative;
+  }
+  .search-wrap form { width: 100%; }
+  .search-bar {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 0.9rem 1.2rem 0.9rem 3.2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--text);
+    outline: none;
+    backdrop-filter: blur(24px);
+    transition: border-color 0.25s, box-shadow 0.25s;
+    caret-color: var(--accent);
+  }
+  .search-bar::placeholder { color: var(--muted); }
+  .search-bar:focus {
+    border-color: rgba(167,139,250,0.4);
+    box-shadow: 0 0 0 3px rgba(167,139,250,0.08), 0 8px 32px rgba(0,0,0,0.3);
+  }
+  .search-icon {
+    position: absolute;
+    left: 1.1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    transition: color 0.25s;
+  }
+  .search-wrap:focus-within .search-icon { color: var(--accent); }
+
+  /* ── Quick Links ── */
+  .links-section { width: 100%; }
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+  }
+  @media (max-width: 480px) { .links-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .link-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.1rem 0.5rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--text);
+    backdrop-filter: blur(16px);
+    transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    animation: fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .link-card:nth-child(1) { animation-delay: 0.1s; }
+  .link-card:nth-child(2) { animation-delay: 0.15s; }
+  .link-card:nth-child(3) { animation-delay: 0.2s; }
+  .link-card:nth-child(4) { animation-delay: 0.25s; }
+  .link-card:nth-child(5) { animation-delay: 0.3s; }
+  .link-card:nth-child(6) { animation-delay: 0.35s; }
+  .link-card:nth-child(7) { animation-delay: 0.4s; }
+  .link-card:nth-child(8) { animation-delay: 0.45s; }
+
+  .link-card:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: rgba(167,139,250,0.25);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25), 0 0 0 1px rgba(167,139,250,0.1);
+  }
+  .link-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .link-label {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--muted);
+    text-align: center;
+    transition: color 0.2s;
+  }
+  .link-card:hover .link-label { color: var(--text); }
+
+  /* ── Weather strip ── */
+  .bottom-strip {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 1.2rem;
+  }
+  .weather-info { display: flex; align-items: center; gap: 0.5rem; }
+  .greeting { font-style: italic; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="aurora"><span></span></div>
+
+<div class="container">
+
+  <!-- Clock -->
+  <div class="clock-wrap">
+    <div class="clock" id="clock">00:00</div>
+    <div class="date" id="date">Monday, January 1</div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <form action="https://www.google.com/search" method="get" target="_blank">
+      <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input class="search-bar" name="q" type="text" placeholder="Search the web or enter a URL…" autocomplete="off" autofocus>
+    </form>
+  </div>
+
+  <!-- Quick Links -->
+  <div class="links-section">
+    <div class="section-label">Quick Access</div>
+    <div class="links-grid" id="linksGrid">
+      <!-- injected by JS -->
+    </div>
+  </div>
+
+  <!-- Bottom strip -->
+  <div class="bottom-strip">
+    <div class="weather-info">
+      <span id="weatherIcon">🌤</span>
+      <span id="weatherText">Phnom Penh</span>
+    </div>
+    <div class="greeting" id="greeting"></div>
+  </div>
+
+</div>
+
+<script>
+// ── Clock ──
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}`;
+
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('date').textContent =
+    `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+
+  const hr = now.getHours();
+  const greet = hr < 5 ? 'Good night ✦' : hr < 12 ? 'Good morning ✦' : hr < 17 ? 'Good afternoon ✦' : hr < 21 ? 'Good evening ✦' : 'Good night ✦';
+  document.getElementById('greeting').textContent = greet;
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+// ── Quick Links ──
+const links = [
+  { label: 'Gmail',     icon: '✉️',  bg: '#1e2230', href: 'https://mail.google.com' },
+  { label: 'YouTube',   icon: '▶️',  bg: '#1e1a1a', href: 'https://youtube.com' },
+  { label: 'GitHub',    icon: '🐙',  bg: '#161b22', href: 'https://github.com' },
+  { label: 'Twitter',   icon: '🐦',  bg: '#0d1a26', href: 'https://twitter.com' },
+  { label: 'ChatGPT',   icon: '🤖',  bg: '#0f1a14', href: 'https://chat.openai.com' },
+  { label: 'Claude',    icon: '✨',  bg: '#1a1420', href: 'https://claude.ai' },
+  { label: 'Drive',     icon: '📁',  bg: '#141e2a', href: 'https://drive.google.com' },
+  { label: 'Wikipedia', icon: '📖',  bg: '#1a1a14', href: 'https://wikipedia.org' },
+];
+
+const grid = document.getElementById('linksGrid');
+links.forEach(l => {
+  const a = document.createElement('a');
+  a.className = 'link-card';
+  a.href = l.href;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.innerHTML = `
+    <div class="link-icon" style="background:${l.bg}">${l.icon}</div>
+    <span class="link-label">${l.label}</span>
+  `;
+  grid.appendChild(a);
+});
+</script>
+</body>
+</html>
